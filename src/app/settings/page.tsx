@@ -27,24 +27,20 @@ export default function SettingsPage() {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    // Fetch user profile
-    const token = localStorage.getItem('token');
-    if (!token) {
-      router.push('/login');
-      return;
-    }
-
-    fetch('/api/profile', {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    })
+    // Fetch user profile using cookie auth
+    fetch('/api/profile')
       .then((res) => {
+        if (res.status === 401) {
+          router.push('/login');
+          return Promise.reject(new Error('Unauthorized'));
+        }
         if (!res.ok) throw new Error('Failed to fetch profile');
         return res.json();
       })
       .then((data) => setProfile(data.user))
-      .catch((err) => setError(err.message))
+      .catch((err) => {
+        if (err.message !== 'Unauthorized') setError(err.message);
+      })
       .finally(() => setLoading(false));
   }, [router]);
 
@@ -61,14 +57,10 @@ export default function SettingsPage() {
     };
 
     try {
-      const token = localStorage.getItem('token');
-      if (!token) throw new Error('Authentication required');
-
       const res = await fetch('/api/profile', {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify(data),
       });

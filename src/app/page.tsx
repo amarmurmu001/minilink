@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import Button from '@/components/ui/Button';
 import { useRouter } from 'next/navigation';
+import Layout from '@/components/Layout';
 
 export default function Home() {
   const router = useRouter();
@@ -12,17 +13,21 @@ export default function Home() {
     { title: 'My Blog', url: '#', icon: '✍️' },
     { title: 'Spotify Playlist', url: '#', icon: '🎵' },
   ]);
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
 
   // Check if user is already logged in
   useEffect(() => {
     const token = localStorage.getItem('token');
     if (token) {
-      router.push('/dashboard');
+      setIsLoggedIn(true);
+    }else{
+      setIsLoggedIn(false);
     }
   }, [router]);
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-base-200 to-base-100">
+      <Layout>
       <div className="container mx-auto px-4 py-16">
         <div className="text-center mb-16">
           <h1 className="text-5xl font-bold mb-4">
@@ -39,13 +44,24 @@ export default function Home() {
             >
               Get Started Free
             </Button>
-            <Button
-              variant="outline"
-              size="lg"
-              onClick={() => router.push('/login')}
-            >
-              Login
-            </Button>
+            {isLoggedIn ? (
+              <Button
+                variant="outline"
+                size="lg"
+                onClick={() => router.push('/dashboard')}
+              >
+                Dashboard
+              </Button>
+            ) : (
+              <Button
+                variant="outline"
+                size="lg"
+                onClick={() => router.push('/login')}
+              >
+                Login
+              </Button>
+            )}
+            
           </div>
         </div>
 
@@ -71,34 +87,11 @@ export default function Home() {
               </a>
             ))}
           </div>
-        </div>
-      </div>
-
-      {/* Features Section */}
-      <div className="bg-base-200 py-16">
-        <div className="container mx-auto px-4">
-          <h2 className="text-3xl font-bold text-center mb-12">
-            Everything You Need
-          </h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <FeatureCard
-              icon="🎨"
-              title="Beautiful Themes"
-              description="Choose from multiple themes to match your style"
-            />
-            <FeatureCard
-              icon="📊"
-              title="Analytics"
-              description="Track visits and engagement on your page"
-            />
-            <FeatureCard
-              icon="🔗"
-              title="Custom Links"
-              description="Add any type of link with custom icons"
-            />
           </div>
         </div>
-      </div>
+
+      
+              </Layout>
     </div>
   );
 }

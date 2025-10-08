@@ -28,12 +28,6 @@ export async function GET(
       'title url icon type'
     ).sort({ order: 1 });
 
-    // Increment visit count
-    await User.findByIdAndUpdate(user._id, {
-      $inc: { 'analytics.visits': 1 },
-      $set: { 'analytics.lastVisited': new Date() },
-    });
-
     return NextResponse.json({
       user: {
         username: user.username,
